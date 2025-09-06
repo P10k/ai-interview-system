@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="headerSection">
+      <div class="logo-container">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+            <path d="M21.15 2.85a2.87 2.87 0 0 0-4 0l-13 13a1 1 0 0 0-.29.58L3 21a1 1 0 0 0 1.17 1.07l4.58-.91a1 1 0 0 0 .57-.28L21.15 8.94a2.87 2.87 0 0 0 0-4.09Z"></path>
+          </svg>
+        </div>
+        <h1>AI Interview System</h1>
+      </div>
+      <!-- <nav>
+        <ul>
+          <li><a href="#" class="nav-link">About</a></li>
+          <li><a href="#" class="nav-link">Support</a></li>
+        </ul>
+      </nav> -->
+    </header>
+
+    <!-- Upload & Job Role Section -->
+    <div class="section fade" id="uploadJobSection">
+      <div class="sectionHeader">
+        <h2>Upload Your Resume</h2>
+        <p class="section-description">
+          Our AI system will analyze your resume and conduct a personalized interview to assess your skills and qualifications.
+        </p>
+      </div>
+      <div class="upload-job-wrapper">
+        <div class="upload-box" id="uploadBox">
+          <label for="resumeFile" class="upload-label">
+            <div class="upload-icon">📄</div>
+            <p class="upload-text">Drop your resume here</p>
+            <p class="upload-subtext">or click to browse</p>
+            <p class="file-formats">Supported format: PDF</p>
+          </label>
+          <input type="file" id="resumeFile" accept="application/pdf" />
+          <p id="selectedFileName"></p>
+        </div>
+        <div class="job-role">
+          <input type="text" id="jobProfile" placeholder="Enter Job Role (e.g., Software Engineer)" />
+        </div>
+      </div>
+      <button class="upload-button" onclick="uploadAndProceed()">Upload &amp; Proceed</button>
+      <p id="uploadStatus"></p>
+    </div>
+
+    <!-- Resume Display Section -->
+    <div class="section fade" id="resumeSection" style="display:none;">
+      <div class="sectionHeader">
+        <h2>Resume Analysis</h2>
+        <p class="section-description">
+          We've analyzed your resume. Please review the information before proceeding.
+        </p>
+      </div>
+      <div class="glass-card" id="resumeDisplay">
+        <p><strong>Name:</strong> <span id="resumeName"></span></p>
+        <p><strong>Email:</strong> <span id="resumeEmail"></span></p>
+        <p><strong>Phone:</strong> <span id="resumePhone"></span></p>
+        <p><strong>LinkedIn:</strong> <a href="#" target="_blank" id="resumeLinkedIn">Not Found</a></p>
+        <p><strong>GitHub:</strong> <a href="#" target="_blank" id="resumeGitHub">Not Found</a></p>
+        <h3>Education</h3>
+        <ul id="educationList"></ul>
+        <h3>Experience</h3>
+        <ul id="experienceList"></ul>
+        <h3>Skills</h3>
+        <p id="resumeSkills"></p>
+        <h3>Projects</h3>
+        <ul id="projectsList"></ul>
+        <h3>Certifications</h3>
+        <ul id="certificationsList"></ul>
+        <h3>Achievements</h3>
+        <p id="resumeAchievements"></p>
+        <h3>Summary</h3>
+        <p id="resumeSummary"></p>
+      </div>
+      <div class="button-container">
+        <button class="upload-button" onclick="continueToModeSelection()">Continue</button>
+      </div>
+    </div>
+
+    <!-- Interview Mode Selection Section -->
+    <div class="section fade" id="modeSelectionSection" style="display:none; text-align: center;">
+      <div class="sectionHeader">
+        <h2>Select Interview Mode</h2>
+        <p class="section-description">Choose your preferred mode of interview.</p>
+      </div>
+      <div class="mode-buttons">
+        <button class="mode-btn" onclick="startTextInterview()">
+          <img src="text icon.png" alt="Text Icon" class="button-icon">
+          Text Interview
+          <p class="button-description">Answer questions by typing your responses</p>
+      </button>
+      <button class="mode-btn" onclick="startVoiceInterview()">
+          <img src="voice icon.png" alt="Voice Icon" class="button-icon">
+          Voice Interview
+          <p class="button-description">Answer questions by speaking your responses</p>
+      </button>
+      </div>
+    </div>
+
+    <!-- Text Interview Questions Section -->
+    <div class="section fade" id="questionSection" style="display:none;">
+      <div class="sectionHeader">
+        <h2>Text-Based Interview</h2>
+        <p class="section-description">
+          Please answer each question thoughtfully. Your responses will be evaluated by our AI system.
+        </p>
+      </div>
+      <div class="question-card">
+        <p id="currentQuestion"></p>
+      </div>
+      <textarea id="answerInput" placeholder="Type your answer here..."></textarea>
+      <div class="button-container">
+        <button id="skipQuestionBtn" onclick="skipQuestion()" style="display:none;">Skip Question</button>
+        <button id="nextQuestionBtn" onclick="nextQuestion()">Submit Answer</button>
+        <button id="submitAnswersBtn" onclick="submitAnswers()" style="display:none;">Complete Interview</button>
+      </div>
+    </div>
+
+    <!-- Voice Interview Questions Section -->
+    <div class="section fade" id="voiceQuestionSection" style="display:none;">
+      <div class="sectionHeader">
+        <h2>Voice-Based Interview</h2>
+        <p class="section-description">
+          Please answer each question out loud. The AI will transcribe and evaluate your responses.
+        </p>
+      </div>
+      <div class="question-card">
+        <p id="currentVoiceQuestion"></p>
+      </div>
+      <p id="recordingIndicator"></p>
+      <div class="voice-controls">
+        <button onclick="startRecording()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <path d="M12 19v3"></path>
+          </svg>
+          Start Recording
+        </button>
+        <button onclick="stopRecording()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+            <rect x="6" y="4" width="12" height="16" rx="2" ry="2"></rect>
+          </svg>
+          Stop Recording
+        </button>
+      </div>
+      <div class="answer-preview">
+        <h3>Your Answer:</h3>
+        <textarea id="voiceAnswer" rows="4" readonly placeholder="Your spoken answer will appear here..."></textarea>
+      </div>
+      <div class="button-container">
+        <button id="skipVoiceQuestionBtn" onclick="skipVoiceQuestion()" style="display:none;">Skip Question</button>
+        <button id="nextVoiceQuestionBtn" onclick="nextVoiceQuestion()">Submit Answer</button>
+        <button id="submitVoiceAnswersBtn" onclick="submitVoiceAnswers()" style="display:none;">Complete Interview</button>
+      </div>
+    </div>
+
+    <!-- Feedback Section -->
+    <div class="section fade" id="resultSection" style="display:none;">
+      <div class="sectionHeader">
+        <h2>Interview Feedback</h2>
+        <div class="complete-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <path d="m9 11 3 3L22 4"></path>
+          </svg>
+          <span>Interview Complete</span>
+        </div>
+      </div>
+      <div class="score-card">
+        <h3>Your Score</h3>
+        <div class="score-display"><span id="score">0</span></div>
+      </div>
+      <div id="feedbackContainer">
+        <h3>Feedback</h3>
+        <ul id="feedbackList"></ul>
+      </div>
+      <button class="upload-button" onclick="backToUpload()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+          <path d="m12 19-7-7 7-7"></path>
+          <path d="M19 12H5"></path>
+        </svg>
+        Start New Interview
+      </button>
+    </div>
+
+    <!-- Modern Alert Box -->
+<div id="alertOverlay" class="alert-overlay" style="display: none;"></div>
+<div id="alertBox" class="alert-box" style="display: none;">
+  <h3 id="alertTitle">Alert</h3>
+  <p id="alertMessage">This is an alert message.</p>
+  <button onclick="closeAlert()">OK</button>
+</div>
+
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="spinner" style="display:none;"></div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
